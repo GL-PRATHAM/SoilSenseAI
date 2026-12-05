@@ -161,9 +161,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(11,30,61,0.9
 .ai-result-section h4{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--amber-light);margin-bottom:8px;font-weight:600}
 
 /* CORS WARNING BANNER */
-.cors-banner{background:linear-gradient(135deg,#7c3aed,#1a6bcc);border-radius:14px;padding:1.1rem 1.4rem;margin-bottom:1.75rem;color:#fff;font-size:0.82rem;line-height:1.65;display:flex;gap:12px;align-items:flex-start}
-.cors-banner strong{color:var(--amber-light)}
-
 /* TEAM */
 .team-bg{background:#fff}
 .guide-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:2.5rem}
@@ -723,14 +720,6 @@ function toggleSoil(card){
     <div class="sec-tag">3-in-1 AI Toolkit</div>
     <h2 class="sec-title">AI Soil Analysis Tools</h2>
     <p class="sec-lead" style="margin-bottom:2rem">Three ways to analyse your soil — by photo, by entering lab values, or by describing your construction project.</p>
-
-    <!-- CORS NOTE -->
-    <div class="cors-banner">
-      <span style="font-size:1.4rem;flex-shrink:0">⚠️</span>
-      <div>
-        <strong>Note for hosting:</strong> When you host this on GitHub Pages, the AI calls need a small backend proxy server (to add your API key) — otherwise the browser will show a <strong>"Failed to fetch" / CORS error</strong>. This is normal and expected. The AI works perfectly inside Claude.ai because Claude handles it automatically. To fix it on GitHub Pages: set up a free Render.com Node.js proxy (takes ~30 minutes, completely free). <strong>Ask GL Pratham or use the setup guide below for help.</strong>
-      </div>
-    </div>
 
     <div class="tabs-row">
       <button class="tab-btn active" onclick="switchTab('img')">📷 Tool 1 — Image Classifier</button>

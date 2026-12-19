@@ -275,15 +275,21 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
 .ph-text{color:#536a50}
 .stage-card{margin:0 0 18px}
 .stage-title{font-size:1rem;font-weight:700;margin-bottom:14px;color:#173d21}
-.stage-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;margin:0}
-.stage-list li{position:relative;text-align:center;color:#647261;font-size:.73rem;line-height:1.45}
-.stage-list li:not(:last-child)::after{content:"";position:absolute;top:17px;left:calc(50% + 20px);right:calc(-50% + 16px);height:2px;background:#e0e9dc}
-.stage-list li.complete:not(:last-child)::after{background:#7da854}
-.stage-number{position:relative;display:grid;place-items:center;margin:0 auto 8px;border-radius:50%;width:36px;height:36px;background:#ebf0e9;color:#526851;font-weight:700;z-index:1}
-.stage-list li.current .stage-number{background:#e2f1d7;border:2px solid #578c3a;color:#275120}
-.stage-list li.complete .stage-number{background:#3c7f2a;color:#fff}
-.stage-list li.current,.stage-list li.complete{color:#254d24;font-weight:600}
-.stage-message{margin-top:15px;font-size:.82rem;color:#425848;line-height:1.55}
+.progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.progress-heading .stage-title{margin:0}
+.progress-percent{font-size:1.45rem;font-weight:700;color:#326c25;font-variant-numeric:tabular-nums}
+.progress-track{position:relative;width:100%;height:12px;overflow:hidden;border:1px solid #dce6d7;border-radius:20px;background:#e8eee5}
+.progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#39752c,#83b750);transition:width .25s ease}
+.progress-track[data-failed="true"] .progress-fill{background:#9a711d}
+.progress-scale{height:21px;position:relative;margin-top:5px;font-size:.65rem;color:#64745f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress-scale span{position:absolute;transform:translateX(-50%);top:4px}
+.progress-scale span:first-child{transform:none}.progress-scale span:last-child{transform:translateX(-100%)}
+.stage-message{font-size:.82rem;color:#425848;line-height:1.5;margin:5px 0 0}
+.progress-detail{font-size:.68rem;color:#60745b;line-height:1.45;margin-top:6px}
+.inline-progress{display:none;margin-top:14px;padding:13px;border:1px solid #dbe5d8;border-radius:10px;background:#f6f9f3}
+.result-disclaimer{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid #d9e5d2;background:#eef5e8;color:#385334;font-size:.78rem;line-height:1.6;text-align:center;font-weight:600}
+@media(prefers-reduced-motion:reduce){.progress-fill{transition:none}}
+@media(max-width:400px){.progress-scale{font-size:.6rem}}
 .report-head{display:flex;align-items:center;gap:17px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e1e8dd}
 .report-photo{width:114px;height:100px;object-fit:cover;border-radius:12px}
 .report-meta{color:#566657;font-size:.76rem;line-height:1.6}
@@ -445,18 +451,15 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
             <p class="sample-meta" id="sampleMeta" hidden></p>
             <p class="err-msg" id="imgError" role="alert"></p>
             <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImage()">Analyze soil sample</button>
-            <div class="spin-row" id="imgSpin" role="status"><div class="spinner"></div><span>Analyzing image…</span></div>
             <div class="tip-box"><p><strong>Photo tip:</strong> Use a close-up of bare soil in daylight, without vegetation or shadows. A photo cannot measure chemical or strength properties.</p></div>
           </div>
           <div>
             <div class="work-card stage-card" aria-label="Analysis progress">
-              <div class="stage-title">Analysis progress</div>
-              <ol class="stage-list" id="stageList">
-                <li class="current"><div class="stage-number">1</div>Upload</li>
-                <li><div class="stage-number">2</div>Analyze</li>
-                <li><div class="stage-number">3</div>Report</li>
-              </ol>
-              <p class="stage-message" id="stageMessage" role="status" aria-live="polite">Choose a soil image to begin.</p>
+              <div class="progress-heading"><div class="stage-title">Processing progress</div><output class="progress-percent" id="imgProgressPercent">0%</output></div>
+              <div class="progress-track" id="imgProgressTrack" role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="imgProgressFill"></div></div>
+              <div class="progress-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:10%">10</span><span style="left:20%">20</span><span style="left:30%">30</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
+              <p class="stage-message" id="imgProgressMessage" role="status" aria-live="polite">Choose a soil image to begin.</p>
+              <p class="progress-detail">Based on completed processing steps; the service response time may vary.</p>
             </div>
             <div class="result-placeholder" id="imgPlaceholder">
               <div class="ph-icon" aria-hidden="true">▤</div>
@@ -466,19 +469,19 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
         </div>
       </div>
 
-      <article class="result-panel" id="imgResult" aria-label="Soil analysis report">
+      <article class="result-panel" id="imgResult" aria-label="Website analysis report">
         <div class="report-head">
           <img class="report-photo" id="reportPhoto" alt="Analyzed soil sample"/>
           <div>
-            <div class="r-type-badge">Preliminary soil assessment</div>
+            <div class="r-type-badge">Website analyzed · Preliminary assessment</div>
             <h2 class="r-name" id="rName">Soil Analysis Report</h2>
-            <div class="report-meta">Analyzed on: <span id="reportDate"></span><br/>Sample: <span id="reportSample"></span><br/>Soil Sense AI · MIT Mysore · Civil Engineering</div>
+            <div class="report-meta">Website analyzed on: <span id="reportDate"></span><br/>Sample: <span id="reportSample"></span><br/>Soil Sense website · MIT Mysore · Civil Engineering</div>
           </div>
         </div>
-        <div class="r-conf-label">AI-estimated confidence for this image (not measured model accuracy)</div>
-        <div class="r-bar" id="rBar" role="meter" aria-label="AI-estimated confidence" aria-valuemin="0" aria-valuemax="100"><div class="r-bar-fill" id="rBarFill" style="width:0%"></div></div>
+        <div class="r-conf-label">Website-estimated confidence for this image (not measured model accuracy)</div>
+        <div class="r-bar" id="rBar" role="meter" aria-label="Website-estimated confidence" aria-valuemin="0" aria-valuemax="100"><div class="r-bar-fill" id="rBarFill" style="width:0%"></div></div>
         <div class="r-conf-pct" id="rConfPct">Not provided</div>
-        <p class="report-note">This confidence estimate is not a validated probability or CNN/SVM test accuracy.</p>
+        <p class="report-note">This website confidence estimate is not a validated probability or CNN/SVM test accuracy.</p>
         <h3 class="report-section-title">Interpretation</h3>
         <div class="r-desc" id="rDesc"></div>
         <h3 class="report-section-title">Estimated soil characteristics</h3>
@@ -488,6 +491,7 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
         <h3 class="report-section-title">Recommendations</h3>
         <div class="r-props" id="rRecommendations"></div>
         <div class="report-note"><strong>Lab measurements not available:</strong> pH, moisture content, organic carbon, electrical conductivity, N–P–K and bearing capacity cannot be reliably measured from a photo. For farming or construction decisions obtain appropriate soil tests and professional advice.</div>
+        <div class="result-disclaimer">This website can make mistakes. Please verify important results with appropriate soil tests and professional advice.</div>
         <div class="report-actions">
           <button type="button" class="report-btn primary" onclick="printSoilReport()">Print / Save as PDF</button>
           <button type="button" class="report-btn" onclick="resetSoilSample()">Analyze another sample</button>
@@ -498,7 +502,7 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
 
     <!-- TAB 2: PROPERTY INPUT -->
     <div class="tab-panel" id="tab-prop" role="tabpanel" aria-labelledby="btn-prop">
-      <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:1.25rem">Enter the soil properties you have measured (you don't need all of them) — AI will suggest the likely soil type and give agricultural/engineering advice.</p>
+      <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:1.25rem">Enter the soil properties you have measured (you don't need all of them) — the website will suggest the likely soil type and give agricultural/engineering advice.</p>
       <div class="cls-grid">
         <div class="prop-form">
           <div class="form-row">
@@ -578,8 +582,12 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
             <input type="text" id="p_location" placeholder="e.g. Mysore, Karnataka" />
           </div>
           <p class="err-msg" id="propError"></p>
-          <button class="prop-submit" onclick="analyzeProperties()">🤖 Identify Soil from Properties</button>
-          <div class="spin-row" id="propSpin"><div class="spinner"></div><span>Analysing properties with AI…</span></div>
+          <button class="prop-submit" onclick="analyzeProperties()">Identify Soil from Properties</button>
+          <div class="inline-progress" id="propProgressCard"><div class="progress-heading"><div class="stage-title">Processing progress</div><output class="progress-percent" id="propProgressPercent">0%</output></div>
+              <div class="progress-track" id="propProgressTrack" role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="propProgressFill"></div></div>
+              <div class="progress-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:10%">10</span><span style="left:20%">20</span><span style="left:30%">30</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
+              <p class="stage-message" id="propProgressMessage" role="status" aria-live="polite">Enter soil observations to begin.</p>
+              <p class="progress-detail">Based on completed processing steps; the service response time may vary.</p></div>
         </div>
         <div>
           <div class="result-placeholder" id="propPlaceholder">
@@ -593,7 +601,7 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
 
     <!-- TAB 3: STRUCTURE ADVISOR -->
     <div class="tab-panel" id="tab-struct" role="tabpanel" aria-labelledby="btn-struct">
-      <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:1.25rem">Describe the soil you have and the structure you plan to build — AI will give geotechnical advice on foundation type, suitability, and precautions.</p>
+      <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:1.25rem">Describe the soil you have and the structure you plan to build — the website will give preliminary geotechnical guidance on foundation type, suitability, and precautions.</p>
       <div class="cls-grid">
         <div class="struct-form">
           <div class="form-group" style="margin-bottom:1rem">
@@ -628,13 +636,17 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
             </div>
           </div>
           <p class="err-msg" id="structError"></p>
-          <button class="struct-submit" onclick="analyzeStructure()">🏗️ Get Structural AI Advice</button>
-          <div class="spin-row" id="structSpin"><div class="spinner"></div><span>Generating geotechnical advice…</span></div>
+          <button class="struct-submit" onclick="analyzeStructure()">Get Structural Advice</button>
+          <div class="inline-progress" id="structProgressCard"><div class="progress-heading"><div class="stage-title">Processing progress</div><output class="progress-percent" id="structProgressPercent">0%</output></div>
+              <div class="progress-track" id="structProgressTrack" role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="structProgressFill"></div></div>
+              <div class="progress-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:10%">10</span><span style="left:20%">20</span><span style="left:30%">30</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
+              <p class="stage-message" id="structProgressMessage" role="status" aria-live="polite">Enter project details to begin.</p>
+              <p class="progress-detail">Based on completed processing steps; the service response time may vary.</p></div>
         </div>
         <div>
           <div class="result-placeholder" id="structPlaceholder">
             <div class="ph-icon">🏗️</div>
-            <div class="ph-text">Describe your soil and planned structure on the left<br/>and AI will give foundation and engineering advice.</div>
+            <div class="ph-text">Describe your soil and planned structure on the left<br/>and the website will provide preliminary engineering guidance.</div>
           </div>
           <div class="ai-result-box" id="structResult"></div>
         </div>
@@ -642,22 +654,22 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
     </div>
 
     <div class="tab-panel" id="tab-workflow" role="tabpanel" aria-labelledby="btn-workflow">
-      <div class="flow-visual" aria-label="Upload, preprocess, AI classification, reference lookup, report">
+      <div class="flow-visual" aria-label="Upload, preprocess, website classification, reference lookup, report">
         <span>Upload image</span><b aria-hidden="true">→</b><span>Preprocess</span><b aria-hidden="true">→</b><span>Classify</span><b aria-hidden="true">→</b><span>Reference lookup</span><b aria-hidden="true">→</b><span>Report</span>
       </div>
       <div class="workflow-grid">
         <article class="work-card"><div class="step-head"><div class="step-icon">1</div><h3>Image capture &amp; upload</h3></div><p>Take a clear photo of bare soil and upload it. A preview is displayed in the dashboard. The file is checked for a supported format and size.</p><span class="flow-chip">Input: JPG, PNG or WebP</span></article>
         <article class="work-card"><div class="step-head"><div class="step-icon">2</div><h3>Image preprocessing</h3></div><p>The browser decodes the photo, scales its longest side to at most 1024 pixels while preserving the aspect ratio, and converts it into JPEG data for analysis.</p><span class="flow-chip">Output: prepared image</span></article>
-        <article class="work-card"><div class="step-head"><div class="step-icon">3</div><h3>AI-assisted classification</h3></div><p>The prepared image is submitted to the analysis service. It returns a likely soil class, visible characteristics, an optional confidence estimate and preliminary observations. This is not a laboratory test.</p><span class="flow-chip">Output: structured classification</span></article>
+        <article class="work-card"><div class="step-head"><div class="step-icon">3</div><h3>Website-assisted classification</h3></div><p>The prepared image is submitted to the analysis service. It returns a likely soil class, visible characteristics, an optional confidence estimate and preliminary observations. This is not a laboratory test.</p><span class="flow-chip">Output: structured classification</span></article>
         <article class="work-card"><div class="step-head"><div class="step-icon">4</div><h3>Reference database lookup</h3></div><p>The predicted class is matched by name against the website's built-in library of 12 soil types. When a match exists, the report displays typical reference properties separately from image estimates. Unmatched classes remain marked unmatched.</p><span class="flow-chip">Data source: built-in soil reference library</span></article>
         <article class="work-card"><div class="step-head"><div class="step-icon">5</div><h3>Analysis report &amp; recommendations</h3></div><p>The website assembles the photo, classification, estimated characteristics, reference information and suggested next steps. The report can be printed or saved as a PDF using the browser.</p><span class="flow-chip">Output: preliminary soil report</span></article>
         <article class="work-card"><div class="step-head"><div class="step-icon">6</div><h3>Validation &amp; follow-up</h3></div><p>Confirm soil class and properties using field observations and laboratory measurements. Use Property Input for measured values and Structure Advisor for preliminary geotechnical considerations.</p><span class="flow-chip">Outcome: informed next tests</span></article>
       </div>
-      <div class="report-note"><strong>Implementation note:</strong> The live workflow uses AI-assisted image interpretation and the built-in reference library. CNN/SVM classifier training and held-out test-set evaluation are research-validation tasks, not verified components of the current deployed classifier.</div>
+      <div class="report-note"><strong>Implementation note:</strong> The live workflow uses AI-assisted website image interpretation and the built-in reference library. CNN/SVM classifier training and held-out test-set evaluation are research-validation tasks, not verified components of the current deployed classifier.</div>
       <div class="report-actions"><button class="report-btn primary" onclick="switchTab('img')">Analyze a soil sample</button><button class="report-btn" onclick="switchTab('models')">View model validation</button></div>
     </div>
     <div class="tab-panel" id="tab-models" role="tabpanel" aria-labelledby="btn-models">
-      <div class="report-note" style="margin-top:0"><strong>Validation status:</strong> No trained CNN or SVM artifacts, labeled test dataset, or verified benchmark results are included in this release. The metrics below are intentionally marked pending. Per-image AI confidence must not be presented as accuracy.</div>
+      <div class="report-note" style="margin-top:0"><strong>Validation status:</strong> No trained CNN or SVM artifacts, labeled test dataset, or verified benchmark results are included in this release. The metrics below are intentionally marked pending. Per-image website confidence must not be presented as accuracy.</div>
       <div class="metric-grid">
         <article class="metric-card"><span class="status-pill">Evaluation pending</span><h3 style="margin-top:12px">Convolutional Neural Network (CNN)</h3><div class="metric-value">—</div><div class="metric-label">Test-set accuracy</div><p style="margin-top:12px">Proposed approach: learn spatial representations of soil texture, colour and grain patterns from labeled training images.</p></article>
         <article class="metric-card"><span class="status-pill">Evaluation pending</span><h3 style="margin-top:12px">Support Vector Machine (SVM)</h3><div class="metric-value">—</div><div class="metric-label">Test-set accuracy</div><p style="margin-top:12px">Proposed approach: classify numerical image feature vectors using a supervised decision boundary.</p></article>
@@ -1304,15 +1316,17 @@ let imgB64=null, imgMime=null, sampleName='', busy=false, uploadGeneration=0;
 const byId=id=>document.getElementById(id);
 const fileInput=byId('fileInput');
 const uploadZone=byId('uploadZone');
-function setStage(stage,message){
-  byId('stageList').querySelectorAll('li').forEach((li,i)=>{
-    li.classList.toggle('complete',i<stage);
-    li.classList.toggle('current',i===stage);
-    li.querySelector('.stage-number').textContent=i<stage?'✓':String(i+1);
-    if(i===stage)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
-  });
-  byId('stageMessage').textContent=message;
+const progressState={imgProgress:0,propProgress:0,structProgress:0};
+function setProgress(prefix,percent,message,failed=false){
+  progressState[prefix]=percent;
+  byId(prefix+'Percent').textContent=percent+'%';
+  byId(prefix+'Fill').style.width=percent+'%';
+  byId(prefix+'Track').setAttribute('aria-valuenow',String(percent));
+  byId(prefix+'Track').setAttribute('data-failed',String(failed));
+  byId(prefix+'Message').textContent=message;
 }
+function imageProgress(percent,message,failed=false){setProgress('imgProgress',percent,message,failed);}
+const disclaimerMarkup='<div class="result-disclaimer">This website can make mistakes. Please verify important results with appropriate soil tests and professional advice.</div>';
 function showImageError(message){
   byId('imgError').textContent=message;byId('imgError').style.display='block';
 }
@@ -1326,7 +1340,7 @@ function clearDisplay(){
 }
 function resetSoilSample(){
   if(busy)return;
-  uploadGeneration++;fileInput.value='';clearDisplay();setStage(0,'Choose a soil image to begin.');
+  uploadGeneration++;fileInput.value='';clearDisplay();imageProgress(0,'Choose a soil image to begin.');
   switchTab('img');byId('ai-tools').scrollIntoView({behavior:'smooth'});
 }
 function loadSoilFile(file){
@@ -1334,10 +1348,10 @@ function loadSoilFile(file){
   const generation=++uploadGeneration;
   clearDisplay();
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-    showImageError('Please choose a JPG, PNG or WebP image.');setStage(0,'A supported image is required.');return;
+    showImageError('Please choose a JPG, PNG or WebP image.');imageProgress(0,'A supported image is required.',true);return;
   }
-  if(file.size>20*1024*1024){showImageError('Choose an image under 20 MB.');setStage(0,'The selected file is too large.');return;}
-  setStage(0,'Preparing image preview…');
+  if(file.size>20*1024*1024){showImageError('Choose an image under 20 MB.');imageProgress(0,'The selected file is too large.',true);return;}
+  imageProgress(10,'Image file accepted.');
   const url=URL.createObjectURL(file);
   const image=new Image();
   image.onload=function(){
@@ -1345,7 +1359,8 @@ function loadSoilFile(file){
     if(generation!==uploadGeneration)return;
     const MAX=1024;
     let w=image.naturalWidth,h=image.naturalHeight;
-    if(!w||!h){showImageError('Could not read image dimensions.');setStage(0,'Choose another image.');return;}
+    if(!w||!h){showImageError('Could not read image dimensions.');imageProgress(10,'Choose another image.',true);return;}
+    imageProgress(20,'Image decoded. Preparing preview.');
     if(w>MAX||h>MAX){const r=Math.min(MAX/w,MAX/h);w=Math.max(1,Math.round(w*r));h=Math.max(1,Math.round(h*r));}
     const canvas=document.createElement('canvas');
     canvas.width=w;canvas.height=h;
@@ -1359,11 +1374,11 @@ function loadSoilFile(file){
     byId('sampleMeta').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB · Prepared: '+w+' × '+h+' px · Select image to replace';
     byId('sampleMeta').hidden=false;
     byId('analyzeBtn').style.display='block';
-    setStage(1,'Image received and prepared. Select Analyze soil sample to continue.');
+    imageProgress(30,'Image prepared. Select Analyze soil sample to continue.');
   };
   image.onerror=function(){
     URL.revokeObjectURL(url);if(generation!==uploadGeneration)return;
-    showImageError('This image could not be opened. Choose another file.');setStage(0,'Choose a readable soil image.');
+    showImageError('This image could not be opened. Choose another file.');imageProgress(10,'Choose a readable soil image.',true);
   };
   image.src=url;
 }
@@ -1419,11 +1434,12 @@ function renderSoilReport(r){
   byId('rBar').style.display=conf===null?'none':'block';
   byId('rBarFill').style.width=(conf===null?0:conf)+'%';
   if(conf===null)byId('rBar').removeAttribute('aria-valuenow');else byId('rBar').setAttribute('aria-valuenow',String(conf));
-  byId('rConfPct').textContent=conf===null?'Confidence not provided':conf+'% · AI estimate';
+  byId('rConfPct').textContent=conf===null?'Confidence not provided':conf+'% · Website estimate';
   byId('rDesc').textContent=typeof r.description==='string'?r.description:'No additional interpretation was returned.';
   const grid=byId('rProps');grid.replaceChildren();
   [['Observed colour',r.color],['Estimated texture',r.texture],['Possible drainage',r.drainage],['Possible fertility',r.fertility]].forEach(([k,v])=>addReportTile(grid,k,v||'Not available'));
   showReference(r.soil_type);
+  imageProgress(90,'Soil reference lookup completed. Preparing the report.');
   const rec=byId('rRecommendations');rec.replaceChildren();
   addReportTile(rec,'Potential crop suitability',r.common_crops||'Not assessed — use laboratory soil and crop requirements.');
   addReportTile(rec,'Engineering considerations',r.engineering_use||'Not assessed — obtain site-specific geotechnical test results.');
@@ -1439,28 +1455,31 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('print-s
 async function analyzeImage(){
   if(!imgB64||busy)return;
   busy=true;fileInput.disabled=true;
-  byId('analyzeBtn').style.display='none';byId('imgSpin').style.display='flex';
+  byId('analyzeBtn').style.display='none';
   byId('imgResult').style.display='none';byId('imgPlaceholder').style.display='flex';byId('imgError').style.display='none';
-  setStage(1,'Analyzing visible soil features and preparing classification…');
+  imageProgress(40,'Image submitted. Waiting for the analysis service response.');
   const prompt=`You are a soil scientist. Assess only what a photograph can reasonably support. If the image is not soil or is insufficient, set soil_type to "Unable to classify", confidence to null and explain why. Do not invent measured chemical properties, nutrient quantities, strength, bearing capacity, or construction designs. Drainage and fertility, if discussed, are uncertain qualitative possibilities only, not measured values. Crop/engineering suggestions must be preliminary and subject to suitable lab or field tests.
 Return ONLY valid JSON (no markdown) with this structure:
 {"soil_type":"likely soil class or Unable to classify","confidence":null,"description":"explanation of visual clues and uncertainty","color":"observed colour","texture":"visual texture estimate or not available","drainage":"possible behavior or not available","fertility":"possible behavior or not available","engineering_use":"conditional considerations and required tests","common_crops":"potential crops conditional on lab testing and local conditions"}.
-If you provide a confidence estimate, use a number from 0 to 100, not validated model accuracy.`;
+If you provide a confidence estimate, use a number from 0 to 100, not validated model accuracy. Refer to the assessment as website-generated preliminary guidance; do not include implementation branding in the report.`;
   try{
     const raw=await callSoilSenseAI([{role:'user',content:[
       {type:'image',source:{type:'base64',media_type:imgMime,data:imgB64}},
       {type:'text',text:prompt}
     ]}]);
+    imageProgress(60,'Analysis response received.');
     const clean=raw.replace(/^\`\`\`[a-z]*\n?/i,'').replace(/\`\`\`$/,'').trim();
     let r;
     try{r=JSON.parse(clean);}catch{const m=clean.match(/\{[\s\S]*\}/);if(m)r=JSON.parse(m[0]);else throw new Error('Invalid response');}
+    if(!r||typeof r.soil_type!=='string'||!r.soil_type.trim())throw new Error('Invalid classification');
+    imageProgress(80,'Classification response checked.');
     renderSoilReport(r);
-    setStage(3,'Analysis completed. The report is ready below; review estimated and reference values separately.');
+    imageProgress(100,'Website analysis completed. Your report is ready below.');
   }catch(err){
     showImageError('The analysis service could not complete this request. Try again with a clear image in a moment.');
-    setStage(1,'Analysis could not complete. Your prepared image is still available; retry when ready.');
+    imageProgress(progressState.imgProgress,'Processing stopped. Your prepared image is available; select Analyze to retry.',true);
     byId('analyzeBtn').style.display='block';
-  }finally{busy=false;fileInput.disabled=false;byId('imgSpin').style.display='none';}
+  }finally{busy=false;fileInput.disabled=false;}
 }
 // ===== OFFLINE FALLBACKS: TRANSPARENT PRELIMINARY GUIDANCE =====
 // These rules do not claim laboratory classification. They keep Tools 2 and 3
@@ -1479,7 +1498,7 @@ function buildOfflinePropertyReport(v){
   if(/very fast/i.test(v.drainage)) clues.push('Very fast drainage is consistent with a relatively permeable soil or coarse connected pores.');
   else if(/slowly|waterlogged/i.test(v.drainage)) clues.push('Slow drainage or waterlogging indicates a drainage concern; fine soil, compaction, a shallow water table or site topography may contribute.');
   if(v.color) clues.push('Colour recorded as '+v.color+' is descriptive only; colour alone cannot establish soil type or mineral composition.');
-  out.push('OFFLINE PRELIMINARY SCREENING — the AI service is currently unavailable. This is a rule-based interpretation of the entries, not a laboratory soil classification.');
+  out.push('OFFLINE PRELIMINARY SCREENING — the analysis service is currently unavailable. This is a rule-based interpretation of the entries, not a laboratory soil classification.');
   out.push('1. MOST LIKELY SOIL GROUP');
   if(/high plasticity/i.test(v.plasticity)||/sticky|plastic/i.test(v.texture)) out.push('Clay-bearing fine soil is a possibility. Confidence: LOW without liquid limit, plasticity index and particle-size distribution. Do not assign a USCS/IS soil group from hand-feel alone.');
   else if(/gritty|sandy/i.test(v.texture)||(/non-plastic/i.test(v.plasticity)&&Number(v.sand)>=50)) out.push('Granular or sand-bearing soil is a possibility. Confidence: LOW without sieve analysis and fines content.');
@@ -1517,7 +1536,7 @@ function buildOfflineStructureReport(data){
   if(/soft clay|organic|peat|marsh|filled ground|uncontrolled fill/.test(text)) risks.push('Possible compressible/variable ground: settlement and thickness of weak deposits need investigation.');
   if(/laterite|weathered rock/.test(text)) risks.push('Lateritic/weathered profiles can vary significantly over short distances; confirm thickness, cementation, weathering and strength in the field.');
   if(/slope|hill|embankment|retaining/.test(text)) risks.push('Slope stability, erosion and groundwater conditions may be important and require a site-specific assessment.');
-  out.push('OFFLINE PRELIMINARY ADVISORY — the AI service is unavailable. This rule-based note is not a foundation design.');
+  out.push('OFFLINE PRELIMINARY ADVISORY — the analysis service is unavailable. This rule-based note is not a foundation design.');
   out.push('1. PROJECT INFORMATION');
   out.push('Soil description: '+(data.soil||'Not supplied')+'. Structure: '+(data.structure||'Not specified')+'. Floors: '+(data.floors||'Not supplied')+'. Location: '+(data.location||'Not supplied')+'. Additional details: '+(data.desc||'None')+'.');
   out.push('2. PRELIMINARY SUITABILITY');
@@ -1540,6 +1559,7 @@ function buildOfflineStructureReport(data){
 
 // ===== TOOL 2: PROPERTY INPUT =====
 async function analyzeProperties(){
+  if(document.querySelector('.prop-submit').disabled)return;
   const vals={
     color:document.getElementById('p_color').value,
     texture:document.getElementById('p_texture').value,
@@ -1574,10 +1594,13 @@ async function analyzeProperties(){
     document.getElementById('propError').style.display='block';return;
   }
   document.getElementById('propError').style.display='none';
-  document.getElementById('propSpin').style.display='flex';
+  document.querySelector('.prop-submit').disabled=true;
+  byId('propProgressCard').style.display='block';
+  setProgress('propProgress',10,'Input checks completed.');
   document.getElementById('propResult').style.display='none';
   document.getElementById('propPlaceholder').style.display='flex';
   const desc=Object.entries(vals).filter(([k,v])=>v).map(([k,v])=>k+': '+v).join(', ');
+  setProgress('propProgress',20,'Soil observations collected.');
   const prompt=`Act as an experienced soil scientist and geotechnical engineer familiar with Indian soils and Karnataka conditions.
 
 The user supplied these observations/test values:
@@ -1608,26 +1631,38 @@ Give 3-5 soil-management or ground-improvement options, clearly separating agric
 7. KARNATAKA / DECCAN CONTEXT
 Explain whether the interpretation is plausible for the stated location. If location is missing, say so.
 
-End with a short note that this is a preliminary screening, not a substitute for laboratory testing or a geotechnical investigation.`;
+Refer to the output as website-generated guidance without implementation branding. End with a short note that this is a preliminary screening, not a substitute for laboratory testing or a geotechnical investigation.`;
+  setProgress('propProgress',30,'Analysis request prepared.');
   try{
+    setProgress('propProgress',40,'Request submitted. Waiting for the analysis service.');
     const text=await callSoilSenseAI([{role:'user',content:prompt}],1400);
+    setProgress('propProgress',60,'Analysis response received.');
+    if(!text||!text.trim())throw new Error('Empty report');
+    setProgress('propProgress',80,'Report content checked.');
     const box=document.getElementById('propResult');
-    box.innerHTML='<div class="ai-result-tag">Property Analysis</div><div class="ai-result-body">'+escHtml(text)+'</div>';
+    box.innerHTML='<div class="ai-result-tag">Website analyzed · Property Analysis</div><div class="ai-result-body">'+escHtml(text)+'</div>'+disclaimerMarkup;
+    setProgress('propProgress',90,'Report formatted.');
     document.getElementById('propPlaceholder').style.display='none';
     box.style.display='block';
+    setProgress('propProgress',100,'Website analysis completed.');
   }catch(err){
+    setProgress('propProgress',60,'Analysis service unavailable. Preparing an offline report.');
     const offline=buildOfflinePropertyReport(vals);
+    setProgress('propProgress',80,'Offline interpretation prepared.');
     const box=document.getElementById('propResult');
-    box.innerHTML='<div class="ai-result-tag">Offline preliminary screening · AI unavailable</div><div class="ai-result-body">'+escHtml(offline)+'</div>';
+    box.innerHTML='<div class="ai-result-tag">Website analyzed · Offline preliminary screening</div><div class="ai-result-body">'+escHtml(offline)+'</div>'+disclaimerMarkup;
+    setProgress('propProgress',90,'Report formatted.');
     document.getElementById('propPlaceholder').style.display='none';
     box.style.display='block';
-    document.getElementById('propError').textContent='The AI service could not respond. Showing a limited offline interpretation instead.';
+    document.getElementById('propError').textContent='The analysis service could not respond. Showing a limited offline interpretation instead.';
     document.getElementById('propError').style.display='block';
-  }finally{document.getElementById('propSpin').style.display='none';}
+    setProgress('propProgress',100,'Offline website report completed.');
+  }finally{document.querySelector('.prop-submit').disabled=false;}
 }
 
 // ===== TOOL 3: STRUCTURE ADVISOR =====
 async function analyzeStructure(){
+  if(document.querySelector('.struct-submit').disabled)return;
   const soil=document.getElementById('s_soil').value.trim();
   const desc=document.getElementById('s_desc').value.trim();
   const floors=document.getElementById('s_floors').value;
@@ -1642,10 +1677,13 @@ async function analyzeStructure(){
     document.getElementById('structError').style.display='block';return;
   }
   document.getElementById('structError').style.display='none';
-  document.getElementById('structSpin').style.display='flex';
+  document.querySelector('.struct-submit').disabled=true;
+  byId('structProgressCard').style.display='block';
+  setProgress('structProgress',10,'Input checks completed.');
   document.getElementById('structResult').style.display='none';
   document.getElementById('structPlaceholder').style.display='flex';
   const details=[soil&&('Soil: '+soil),structure&&('Structure: '+structure),floors&&('Floors: '+floors),location&&('Location: '+location),desc&&('Details: '+desc)].filter(Boolean).join('\n');
+  setProgress('structProgress',20,'Project details collected.');
   const prompt=`Act as a senior geotechnical engineer advising on a proposed building in India. Give a preliminary concept-level assessment, not a construction-ready design.
 
 Project information supplied by the user:
@@ -1684,22 +1722,33 @@ Give practical precautions for excavation, dewatering, founding level, compactio
 8. RECOMMENDED NEXT ACTION
 Give the next 3 steps the user should take before finalising a foundation.
 
-Finish with: This is preliminary educational guidance only. A licensed geotechnical/structural engineer must review the site investigation and structural loads before construction.`;
+Refer to the output as website-generated guidance without implementation branding. Finish with: This is preliminary educational guidance only. A licensed geotechnical/structural engineer must review the site investigation and structural loads before construction.`;
+  setProgress('structProgress',30,'Analysis request prepared.');
   try{
+    setProgress('structProgress',40,'Request submitted. Waiting for the analysis service.');
     const text=await callSoilSenseAI([{role:'user',content:prompt}],1600);
+    setProgress('structProgress',60,'Analysis response received.');
+    if(!text||!text.trim())throw new Error('Empty report');
+    setProgress('structProgress',80,'Report content checked.');
     const box=document.getElementById('structResult');
-    box.innerHTML='<div class="ai-result-tag">Geotechnical Advice</div><h3 style="font-family:Lora,serif;font-size:1.2rem;margin-bottom:0.75rem;color:#fff">'+escHtml(soil||structure)+'</h3><div class="ai-result-body">'+escHtml(text)+'</div>';
+    box.innerHTML='<div class="ai-result-tag">Website analyzed · Geotechnical Advice</div><h3 style="font-family:Lora,serif;font-size:1.2rem;margin-bottom:0.75rem;color:#fff">'+escHtml(soil||structure)+'</h3><div class="ai-result-body">'+escHtml(text)+'</div>'+disclaimerMarkup;
+    setProgress('structProgress',90,'Report formatted.');
     document.getElementById('structPlaceholder').style.display='none';
     box.style.display='block';
+    setProgress('structProgress',100,'Website analysis completed.');
   }catch(err){
+    setProgress('structProgress',60,'Analysis service unavailable. Preparing an offline report.');
     const offline=buildOfflineStructureReport({soil,desc,structure,floors,location});
+    setProgress('structProgress',80,'Offline interpretation prepared.');
     const box=document.getElementById('structResult');
-    box.innerHTML='<div class="ai-result-tag">Offline preliminary guidance · AI unavailable</div><h3 style="font-family:Lora,serif;font-size:1.2rem;margin-bottom:0.75rem;color:#fff">'+escHtml(soil||structure)+'</h3><div class="ai-result-body">'+escHtml(offline)+'</div>';
+    box.innerHTML='<div class="ai-result-tag">Website analyzed · Offline preliminary guidance</div><h3 style="font-family:Lora,serif;font-size:1.2rem;margin-bottom:0.75rem;color:#fff">'+escHtml(soil||structure)+'</h3><div class="ai-result-body">'+escHtml(offline)+'</div>'+disclaimerMarkup;
+    setProgress('structProgress',90,'Report formatted.');
     document.getElementById('structPlaceholder').style.display='none';
     box.style.display='block';
-    document.getElementById('structError').textContent='The AI service could not respond. Showing limited offline guidance instead.';
+    document.getElementById('structError').textContent='The analysis service could not respond. Showing limited offline guidance instead.';
     document.getElementById('structError').style.display='block';
-  }finally{document.getElementById('structSpin').style.display='none';}
+    setProgress('structProgress',100,'Offline website report completed.');
+  }finally{document.querySelector('.struct-submit').disabled=false;}
 }
 
 function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}

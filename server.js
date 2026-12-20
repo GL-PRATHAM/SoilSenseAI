@@ -6,6 +6,12 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
+
+// Owner maintenance switch: set to false and deploy to restore the full website.
+// Keep the normal frontend and API code intact.
+const maintenanceMode = true;
+const maintenancePage = "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"theme-color\" content=\"#031308\">\n<title>SoilSense AI | Under Maintenance</title>\n<style>\n* { box-sizing: border-box; }\nbody { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:32px 20px; background:#031308; color:#fff; font-family:Inter,system-ui,-apple-system,\"Segoe UI\",sans-serif; text-align:center; }\nmain { width:min(100%,620px); padding:32px 12px; }\nh1 { color:#8ECF3D; font-size:clamp(28px,5vw,42px); font-weight:800; margin:0 0 16px; }\n.subtitle { color:#C8DBC5; font-size:18px; margin:0 0 28px; }\nsvg { display:block; margin:0 auto 24px; }\nh2 { font-size:clamp(26px,5vw,38px); font-weight:750; margin:0 0 24px; }\n.message { color:#C8DBC5; font-size:clamp(17px,3vw,23px); line-height:1.7; margin:0 0 24px; }\n.thanks { color:#C8DBC5; opacity:.8; font-size:18px; margin:0; }\n</style>\n</head>\n<body>\n<main>\n<h1>SOILSENSE AI</h1>\n<p class=\"subtitle\">SOIL CLASSIFICATION &amp; CIVIL ENGINEERING</p>\n<svg aria-hidden=\"true\" width=\"54\" height=\"54\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"#8ECF3D\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<rect x=\"5\" y=\"12\" width=\"38\" height=\"18\" rx=\"2\"/><path d=\"M12 6v6M36 6v6M12 30v12M36 30v12M7 14l16 16M20 12l18 18M34 12l9 9\"/>\n</svg>\n<h2>We'll be back soon.</h2>\n<p class=\"message\">Our platform is temporarily undergoing maintenance to bring you an improved experience.</p>\n<p class=\"thanks\">Thank you for your patience.</p>\n</main>\n</body>\n</html>";
+
 const allowedOrigins = new Set([
   "https://gl-pratham.github.io",
   "https://pratham.github.io",
@@ -28,6 +34,15 @@ app.use(cors({
   allowedHeaders: ["Content-Type"],
   maxAge: 86400,
 }));
+
+// Reject analysis requests before parsing uploads or calling the external AI service.
+app.use("/api", (req, res, next) => {
+  if (!maintenanceMode || req.path === "/health" || req.method === "OPTIONS") return next();
+  return res.set("Cache-Control", "no-store").status(503).json({
+    error: { message: "SoilSense AI is temporarily under maintenance. Please try again later." },
+    maintenance: true,
+  });
+});
 
 app.use(express.json({ limit: "12mb" }));
 // Serve only the public PWA assets; do not expose backend source or config files.
@@ -71,13 +86,16 @@ function rateLimit(req, res, next) {
   next();
 }
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+app.get(["/", "/index.html"], (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (maintenanceMode) return res.type("html").send(maintenancePage);
+  return res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
+    maintenance: maintenanceMode,
     provider: "Google Gemini",
     configured: Boolean(process.env.GEMINI_API_KEY),
     model: process.env.GEMINI_MODEL || "gemini-3.8-flash",

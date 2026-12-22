@@ -275,21 +275,19 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
 .ph-text{color:#536a50}
 .stage-card{margin:0 0 18px}
 .stage-title{font-size:1rem;font-weight:700;margin-bottom:14px;color:#173d21}
-.progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.progress-heading .stage-title{margin:0}
-.progress-percent{font-size:1.45rem;font-weight:700;color:#326c25;font-variant-numeric:tabular-nums}
-.progress-track{position:relative;width:100%;height:12px;overflow:hidden;border:1px solid #dce6d7;border-radius:20px;background:#e8eee5}
-.progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#39752c,#83b750);transition:width .25s ease}
-.progress-track[data-failed="true"] .progress-fill{background:#9a711d}
-.progress-scale{height:21px;position:relative;margin-top:5px;font-size:.65rem;color:#64745f;font-variant-numeric:tabular-nums;white-space:nowrap}
-.progress-scale span{position:absolute;transform:translateX(-50%);top:4px}
-.progress-scale span:first-child{transform:none}.progress-scale span:last-child{transform:translateX(-100%)}
+.progress-heading{display:flex;align-items:center;justify-content:center;margin:0 0 10px}
+.progress-percent{display:block;font-size:clamp(2.8rem,7vw,5rem);line-height:1;font-weight:800;color:#f6b719;font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-align:center}
+.progress-track{box-sizing:border-box;position:relative;width:100%;height:clamp(20px,4vw,30px);overflow:hidden;border:3px solid #fff;border-radius:999px;background:#080808}
+.progress-fill{height:100%;width:0%;border-radius:999px;background:#f6b719;transition:width .25s ease}
+.progress-track[data-failed="true"] .progress-fill{background:#e56c4c}
 .stage-message{font-size:.82rem;color:#425848;line-height:1.5;margin:5px 0 0}
 .progress-detail{font-size:.68rem;color:#60745b;line-height:1.45;margin-top:6px}
-.inline-progress{display:none;margin-top:14px;padding:13px;border:1px solid #dbe5d8;border-radius:10px;background:#f6f9f3}
+.inline-progress{display:none;margin-top:14px}
+.work-card.stage-card,.inline-progress{background:#080808;border:1px solid #262626;color:#fff;border-radius:14px;padding:clamp(18px,4vw,30px)}
+.stage-card .stage-message,.inline-progress .stage-message{color:#f5f5f5;text-align:center;margin-top:12px}
+.stage-card .progress-detail,.inline-progress .progress-detail{color:#bdbdbd;text-align:center;font-size:.72rem;line-height:1.45;margin-top:4px}
 .result-disclaimer{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid #d9e5d2;background:#eef5e8;color:#385334;font-size:.78rem;line-height:1.6;text-align:center;font-weight:600}
 @media(prefers-reduced-motion:reduce){.progress-fill{transition:none}}
-@media(max-width:400px){.progress-scale{font-size:.6rem}}
 .report-head{display:flex;align-items:center;gap:17px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e1e8dd}
 .report-photo{width:114px;height:100px;object-fit:cover;border-radius:12px}
 .report-meta{color:#566657;font-size:.76rem;line-height:1.6}
@@ -455,9 +453,8 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
           </div>
           <div>
             <div class="work-card stage-card" aria-label="Analysis progress">
-              <div class="progress-heading"><div class="stage-title">Processing progress</div><output class="progress-percent" id="imgProgressPercent">0%</output></div>
+              <div class="progress-heading"><output class="progress-percent" id="imgProgressPercent">0%</output></div>
               <div class="progress-track" id="imgProgressTrack" role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="imgProgressFill"></div></div>
-              <div class="progress-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:10%">10</span><span style="left:20%">20</span><span style="left:30%">30</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
               <p class="stage-message" id="imgProgressMessage" role="status" aria-live="polite">Choose a soil image to begin.</p>
               <p class="progress-detail">Based on completed processing steps; the service response time may vary.</p>
             </div>
@@ -583,9 +580,8 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
           </div>
           <p class="err-msg" id="propError"></p>
           <button class="prop-submit" onclick="analyzeProperties()">Identify Soil from Properties</button>
-          <div class="inline-progress" id="propProgressCard"><div class="progress-heading"><div class="stage-title">Processing progress</div><output class="progress-percent" id="propProgressPercent">0%</output></div>
+          <div class="inline-progress" id="propProgressCard"><div class="progress-heading"><output class="progress-percent" id="propProgressPercent">0%</output></div>
               <div class="progress-track" id="propProgressTrack" role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="propProgressFill"></div></div>
-              <div class="progress-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:10%">10</span><span style="left:20%">20</span><span style="left:30%">30</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
               <p class="stage-message" id="propProgressMessage" role="status" aria-live="polite">Enter soil observations to begin.</p>
               <p class="progress-detail">Based on completed processing steps; the service response time may vary.</p></div>
         </div>
@@ -637,9 +633,8 @@ nav{position:sticky;height:auto;min-height:72px;background:#fff;border-bottom:1p
           </div>
           <p class="err-msg" id="structError"></p>
           <button class="struct-submit" onclick="analyzeStructure()">Get Structural Advice</button>
-          <div class="inline-progress" id="structProgressCard"><div class="progress-heading"><div class="stage-title">Processing progress</div><output class="progress-percent" id="structProgressPercent">0%</output></div>
+          <div class="inline-progress" id="structProgressCard"><div class="progress-heading"><output class="progress-percent" id="structProgressPercent">0%</output></div>
               <div class="progress-track" id="structProgressTrack" role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="structProgressFill"></div></div>
-              <div class="progress-scale" aria-hidden="true"><span style="left:0%">0</span><span style="left:10%">10</span><span style="left:20%">20</span><span style="left:30%">30</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
               <p class="stage-message" id="structProgressMessage" role="status" aria-live="polite">Enter project details to begin.</p>
               <p class="progress-detail">Based on completed processing steps; the service response time may vary.</p></div>
         </div>
